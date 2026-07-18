@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Quiniela Argentina vs España</title>
+<style>
+  :root{
+    --navy-950:#081522; --navy-900:#0c1f33; --navy-800:#13314f; --navy-700:#1c4266;
+    --line:#2a4d70; --gold:#e8b94a; --gold-dim:#a5813a; --red:#d1453f;
+    --cream:#f4f0e6; --muted:#8fa3be; --green:#2f9e5c;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 0%, #163b5c 0%, transparent 45%),
+      radial-gradient(circle at 90% 10%, #163b5c 0%, transparent 40%),
+      var(--navy-950);
+    color:var(--cream);
+    font-family:'Trebuchet MS','Segoe UI',Arial,sans-serif;
+    min-height:100vh;
+    padding:28px 16px 60px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+  .masthead{text-align:center;margin-bottom:18px;}
+  .masthead .eyebrow{letter-spacing:.35em;font-size:11px;color:var(--gold);text-transform:uppercase;font-weight:700;}
+  .masthead h1{font-size:clamp(24px,6vw,36px);margin:6px 0 4px;font-weight:900;letter-spacing:.02em;text-transform:uppercase;text-shadow:0 2px 0 rgba(0,0,0,.35);}
+  .masthead p{color:var(--muted);margin:0;font-size:14px;}
+
+  .storage-banner{font-size:12px;line-height:1.5;padding:10px 14px;border-radius:10px;margin-bottom:16px;border:1px solid var(--line);}
+  .storage-banner.shared{color:var(--muted);background:var(--navy-800);}
+  .storage-banner.local{color:#f0d9a0;background:rgba(232,185,74,.1);border-color:var(--gold-dim);}
+
+  .name-card{background:var(--navy-800);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:18px;}
+  .name-card label{display:block;font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:8px;}
+  .name-card .hint{font-size:11px;color:var(--muted);margin-top:6px;}
+
+  .ticket{background:var(--navy-800);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.4);}
+  .ticket-head{
+    position:relative;padding:22px 22px 26px;
+    background:repeating-linear-gradient(135deg, rgba(255,255,255,.03) 0 2px, transparent 2px 14px), linear-gradient(120deg,var(--navy-700),var(--navy-900));
+    border-bottom:2px dashed var(--gold-dim);
+  }
+  .ticket-head::after{content:"";position:absolute;left:-12px;right:-12px;bottom:-14px;height:28px;background:radial-gradient(circle at 12px 0, transparent 12px, var(--navy-800) 13px) top / 28px 28px repeat-x;}
+  .teams{display:flex;align-items:center;justify-content:center;gap:16px;font-size:clamp(20px,5.5vw,28px);font-weight:900;text-transform:uppercase;letter-spacing:.02em;}
+  .teams .vs{color:var(--gold);font-size:14px;font-weight:700;letter-spacing:.2em;border:1px solid var(--gold-dim);border-radius:999px;padding:4px 10px;}
+  .kicker{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.15em;text-transform:uppercase;margin-top:8px;}
+
+  .form-body{padding:26px 22px 20px;}
+  .q{margin-bottom:20px;}
+  .q-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;background:var(--gold);color:var(--navy-950);font-size:12px;font-weight:900;border-radius:6px;margin-right:8px;}
+  .q-label{font-size:14.5px;font-weight:700;color:var(--cream);}
+  .q-sub{font-size:12px;color:var(--muted);margin:2px 0 10px 30px;}
+
+  .score-row{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px;}
+  .score-row .team-tag{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;min-width:70px;text-align:center;}
+  .score-box{width:60px;height:60px;background:var(--navy-950);border:1px solid var(--line);border-radius:10px;color:var(--gold);font-size:26px;font-weight:900;text-align:center;display:flex;align-items:center;justify-content:center;user-select:none;}
+  .score-dash{color:var(--muted);font-size:22px;font-weight:900;}
+  .stepper{display:flex;align-items:center;gap:8px;}
+  .step-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--gold-dim);background:var(--navy-800);color:var(--gold);font-size:20px;font-weight:900;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .1s ease, background .15s ease;}
+  .step-btn:hover{background:var(--navy-700);}
+  .step-btn:active{transform:scale(.9);}
+
+  select, input[type=text], input[type=number]{width:100%;background:var(--navy-950);border:1px solid var(--line);color:var(--cream);padding:11px 12px;border-radius:8px;font-size:14px;outline:none;}
+  select:focus, input:focus{border-color:var(--gold-dim);}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px;}
+  .two-col label.mini{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;}
+  .scorer-item{margin-bottom:8px;}
+  .scorer-item .goal-tag{font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;display:block;}
+  .no-goals{font-size:12.5px;color:var(--muted);font-style:italic;padding:6px 0;}
+
+  .toggle-pair{display:flex;gap:10px;margin-top:8px;}
+  .toggle-pair button{flex:1;padding:11px;border-radius:8px;border:1px solid var(--line);background:var(--navy-950);color:var(--muted);font-weight:700;font-size:13px;cursor:pointer;}
+  .toggle-pair button.sel-yes.on{background:var(--red);color:#fff;border-color:var(--red);}
+  .toggle-pair button.sel-no.on{background:var(--green);color:#fff;border-color:var(--green);}
+
+  .submit-btn{width:100%;margin-top:16px;padding:15px;background:linear-gradient(180deg,var(--gold),var(--gold-dim));color:var(--navy-950);border:none;border-radius:10px;font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;cursor:pointer;}
+  .submit-btn:active{transform:translateY(1px);}
+  .submit-btn:disabled{opacity:.4;cursor:not-allowed;}
+  .msg{text-align:center;font-size:13px;margin-top:10px;min-height:16px;}
+  .msg.ok{color:var(--green);}
+  .msg.err{color:var(--red);}
+
+  .participants{margin-top:24px;}
+  .participants h3{font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin:0 0 4px;}
+  .participants .p-sub{font-size:11.5px;color:var(--muted);margin:0 0 12px;}
+  .p-card{background:var(--navy-900);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px;cursor:pointer;}
+  .p-card .p-top{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .p-name{font-weight:800;font-size:14px;flex:1;}
+  .p-score{color:var(--gold);font-weight:900;font-size:14px;}
+  .p-time{font-size:11px;color:var(--muted);}
+  .p-detail{display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);line-height:1.7;}
+  .p-card.open .p-detail{display:block;}
+  .p-detail b{color:var(--cream);}
+  .empty{text-align:center;color:var(--muted);font-size:13px;padding:18px 0;}
+
+  .real-result-block{background:var(--navy-800);border:1px solid var(--gold-dim);border-radius:12px;padding:4px 18px;margin-top:24px;}
+  .real-result-block summary{cursor:pointer;padding:14px 0;font-size:13px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.05em;list-style:none;}
+  .real-result-block summary::-webkit-details-marker{display:none;}
+  .real-form{padding:8px 0 18px;border-top:1px solid var(--line);}
+  .real-form .field-label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:10px 0 5px;}
+  .real-save-btn{width:100%;margin-top:12px;padding:11px;background:var(--navy-700);border:1px solid var(--gold-dim);color:var(--gold);border-radius:8px;font-weight:800;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;}
+  .real-msg{font-size:12px;text-align:center;margin-top:8px;min-height:14px;}
+
+  .winner-banner{
+    margin-top:20px;padding:18px;border-radius:12px;text-align:center;
+    background:linear-gradient(135deg, rgba(232,185,74,.18), rgba(232,185,74,.05));
+    border:1px solid var(--gold);
+  }
+  .winner-banner .wb-title{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:6px;}
+  .winner-banner .wb-name{font-size:22px;font-weight:900;}
+  .winner-banner .wb-sub{font-size:12.5px;color:var(--muted);margin-top:4px;}
+
+  .lb-row{display:flex;align-items:center;gap:10px;background:var(--navy-900);border:1px solid var(--line);border-radius:10px;padding:11px 14px;margin-bottom:8px;}
+  .lb-row.first{border-color:var(--gold);background:rgba(232,185,74,.08);}
+  .lb-row.second{border-color:#c7c7c7;}
+  .lb-rank{font-weight:900;color:var(--gold);width:26px;}
+  .lb-name{flex:1;font-weight:800;font-size:14px;}
+  .lb-points{font-weight:900;color:var(--gold);font-size:14px;}
+
+  .footnote{text-align:center;color:var(--muted);font-size:11px;margin-top:22px;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="masthead">
+    <div class="eyebrow">Quiniela entre amigos</div>
+    <h1>Argentina vs España</h1>
+    <p>Llena tu boleta antes del pitazo inicial.</p>
+  </div>
+
+  <div id="storageBanner"></div>
+
+  <div class="name-card">
+    <label for="playerName">Nombre completo</label>
+    <input type="text" id="playerName" placeholder="Escribe tu nombre y apellido" maxlength="60">
+    <div class="hint">Usa tu nombre completo — con él se identifica tu boleta y solo se permite una por persona.</div>
+  </div>
+
+  <div id="ticket-root"></div>
+
+  <div class="participants">
+    <h3>Quiénes ya apostaron</h3>
+    <p class="p-sub">Toca un nombre para ver su boleta completa.</p>
+    <div id="participantsList"><div class="empty">Cargando…</div></div>
+  </div>
+
+  <details class="real-result-block">
+    <summary>📋 Cuando termine el partido: ingresar resultado real</summary>
+    <div id="realResultForm"></div>
+  </details>
+
+  <div id="winnerZone"></div>
+
+  <div class="participants">
+    <h3>🏆 Tabla de aciertos</h3>
+    <p class="p-sub">Gana quien acierte todas las apuestas; si nadie acierta todas, gana quien más acierte. En caso de empate, gana quien envió su boleta primero.</p>
+    <div id="leaderboard"><div class="empty">Ingresa el resultado real para ver la tabla.</div></div>
+  </div>
+
+  <div class="footnote">Los pronósticos se guardan en un espacio compartido: cualquiera que abra este enlace puede ver los nombres y respuestas ya enviadas.</div>
+</div>
+
+<script>
+const MATCH = {
+  key: "ar_vs_es",
+  label: "Argentina vs España",
+  teamA: "Argentina", teamB: "España",
+  flagA: "🇦🇷", flagB: "🇪🇸",
+  topA: ["Lionel Messi","Julián Álvarez","Lautaro Martínez","Giuliano Simeone","Enzo Fernández"],
+  topB: ["Ferran Torres","Lamine Yamal","Nico Williams","Pedri","Marc Cucurella"],
+};
+
+/* ---------- Almacenamiento: Claude / JSONBin / local ---------- */
+const CLOUD_AVAILABLE = (typeof window.storage !== "undefined" && window.storage && typeof window.storage.set === "function");
+const JSONBIN_ID = "6a5b0457da38895dfe6dd6c7";
+const JSONBIN_KEY = "$2a$10$INwgIvYIXbxmgJI05yDWqudzXRVti68iTih4DoFQqdiUfAgTieJFO";
+const JSONBIN_CONFIGURED = !!(JSONBIN_ID && JSONBIN_KEY);
+let jsonbinOk = true;
+
+let jbCache = { data: null, ts: 0 };
+async function jbGetRecord(force){
+  if(!force && jbCache.data && (Date.now() - jbCache.ts < 4000)) return jbCache.data;
+  const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_ID}/latest`, { headers: { "X-Master-Key": JSONBIN_KEY } });
+  if(!res.ok) throw new Error("jsonbin read failed");
+  const json = await res.json();
+  jbCache.data = json.record && typeof json.record === "object" ? json.record : {};
+  jbCache.ts = Date.now();
+  return jbCache.data;
+}
+async function jbPutRecord(record){
+  const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_ID}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", "X-Master-Key": JSONBIN_KEY },
+    body: JSON.stringify(record)
+  });
+  if(!res.ok) throw new Error("jsonbin write failed");
+  jbCache.data = record; jbCache.ts = Date.now();
+}
+const jsonbinStorage = {
+  async set(key, value){ try{ const r = await jbGetRecord(true); r[key]=value; await jbPutRecord(r); return {key,value}; }catch(e){ jsonbinOk=false; return null; } },
+  async get(key){ try{ const r = await jbGetRecord(); return (key in r) ? {key,value:r[key]} : null; }catch(e){ jsonbinOk=false; return null; } },
+  async list(prefix){ try{ const r = await jbGetRecord(); return { keys: Object.keys(r).filter(k => !prefix || k.startsWith(prefix)) }; }catch(e){ jsonbinOk=false; return {keys:[]}; } },
+  async delete(key){ try{ const r = await jbGetRecord(true); delete r[key]; await jbPutRecord(r); return {key,deleted:true}; }catch(e){ jsonbinOk=false; return null; } }
+};
+const localFallback = {
+  async set(key, value){ try{ localStorage.setItem(key, value); return {key,value}; }catch(e){ return null; } },
+  async get(key){ const v = localStorage.getItem(key); return v === null ? null : {key,value:v}; },
+  async list(prefix){ const keys=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(!prefix||k.startsWith(prefix)) keys.push(k);} return {keys}; },
+  async delete(key){ localStorage.removeItem(key); return {key,deleted:true}; }
+};
+const storage = CLOUD_AVAILABLE ? window.storage : (JSONBIN_CONFIGURED ? jsonbinStorage : localFallback);
+
+if(CLOUD_AVAILABLE){
+  document.getElementById("storageBanner").innerHTML = `<div class="storage-banner shared">🔗 Modo compartido: todos los que abran este enlace en Claude ven las mismas boletas.</div>`;
+} else if(JSONBIN_CONFIGURED){
+  document.getElementById("storageBanner").innerHTML = `<div class="storage-banner shared">☁️ Modo compartido en línea: todos comparten los mismos resultados, abran el archivo de donde lo abran.</div>`;
+  setTimeout(() => { if(!jsonbinOk){ document.getElementById("storageBanner").innerHTML = `<div class="storage-banner local">⚠️ No se pudo conectar con la base de datos en línea. Revisa tu conexión.</div>`; } }, 2500);
+} else {
+  document.getElementById("storageBanner").innerHTML = `<div class="storage-banner local">💾 Modo local: solo se guarda en este navegador.</div>`;
+}
+
+/* ---------- Estado del formulario ---------- */
+function blankState(){
+  return { A:0, B:0, scorersA:[], scorersAOtro:[], scorersB:[], scorersBOtro:[], yellows:"", first:null };
+}
+let s = blankState();
+let playerName = "";
+let alreadySubmitted = false;
+
+function esc(str){ return String(str).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function slugName(n){ return n.trim().toLowerCase().replace(/\s+/g," "); }
+function optionsFor(list){ return list.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("") + `<option value="Otro">Otro (escribir)</option>`; }
+
+function isComplete(){ return s.yellows !== "" && s.first; }
+
+function updateSubmitState(){
+  const btn = document.getElementById("submitBtn");
+  const nameWords = playerName.trim().split(/\s+/).filter(Boolean);
+  const nameOk = nameWords.length >= 2;
+  if(alreadySubmitted){ btn.disabled = true; btn.textContent = "Ya enviaste tu boleta con este nombre"; return; }
+  if(!nameOk){ btn.disabled = true; btn.textContent = "Escribe tu nombre completo"; return; }
+  if(!isComplete()){ btn.disabled = true; btn.textContent = "Completa todas las preguntas"; return; }
+  btn.disabled = false; btn.textContent = "Enviar mi boleta";
+}
+
+document.getElementById("playerName").addEventListener("input", (e) => {
+  playerName = e.target.value;
+  alreadySubmitted = false;
+  updateSubmitState();
+});
+
+function renderTicket(){
+  const root = document.getElementById("ticket-root");
+  root.innerHTML = `
+  <div class="ticket">
+    <div class="ticket-head">
+      <div class="teams"><span>${MATCH.flagA} ${esc(MATCH.teamA)}</span><span class="vs">VS</span><span>${esc(MATCH.teamB)} ${MATCH.flagB}</span></div>
+      <div class="kicker">Boleta de pronósticos</div>
+    </div>
+    <div class="form-body">
+      <div class="q">
+        <span class="q-num">1</span><span class="q-label">Marcador exacto</span>
+        <div class="score-row">
+          <span class="team-tag">${esc(MATCH.teamA)}</span>
+          <div class="stepper">
+            <button type="button" class="step-btn" data-team="A" data-dir="-1">−</button>
+            <span class="score-box" id="scoreA">0</span>
+            <button type="button" class="step-btn" data-team="A" data-dir="1">+</button>
+          </div>
+          <span class="score-dash">–</span>
+          <div class="stepper">
+            <button type="button" class="step-btn" data-team="B" data-dir="-1">−</button>
+            <span class="score-box" id="scoreB">0</span>
+            <button type="button" class="step-btn" data-team="B" data-dir="1">+</button>
+          </div>
+          <span class="team-tag">${esc(MATCH.teamB)}</span>
+        </div>
+      </div>
+
+      <div class="q">
+        <span class="q-num">2</span><span class="q-label">¿Quién anotará los goles?</span>
+        <div class="q-sub">Se ajusta según el marcador que elegiste en la pregunta 1</div>
+        <div class="two-col">
+          <div><label class="mini">${esc(MATCH.teamA)}</label><div id="scorersA-list"></div></div>
+          <div><label class="mini">${esc(MATCH.teamB)}</label><div id="scorersB-list"></div></div>
+        </div>
+      </div>
+
+      <div class="q">
+        <span class="q-num">3</span><span class="q-label">¿Qué país marcará el primer gol?</span>
+        <div style="margin-top:8px;">
+          <select id="firstScorer">
+            <option value="${esc(MATCH.teamA)}">${MATCH.flagA} ${esc(MATCH.teamA)}</option>
+            <option value="${esc(MATCH.teamB)}">${esc(MATCH.teamB)} ${MATCH.flagB}</option>
+            <option value="Ninguno / 0-0">Ninguno / 0-0</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="q">
+        <span class="q-num">4</span><span class="q-label">¿Cuántas tarjetas amarillas habrá?</span>
+        <div style="margin-top:8px;"><input type="number" min="0" max="15" id="yellows" placeholder="Ej. 4"></div>
+      </div>
+
+      <button class="submit-btn" id="submitBtn" disabled>Escribe tu nombre completo</button>
+      <div class="msg" id="formMsg"></div>
+    </div>
+  </div>
+  `;
+
+  renderScorerSelectors("A", MATCH.topA);
+  renderScorerSelectors("B", MATCH.topB);
+
+  document.querySelectorAll('.step-btn').forEach(b => b.addEventListener("click", () => {
+    const team = b.dataset.team;
+    const dir = parseInt(b.dataset.dir, 10);
+    s[team] = Math.max(0, Math.min(20, s[team] + dir));
+    document.getElementById("score" + team).textContent = s[team];
+    renderScorerSelectors(team, team === "A" ? MATCH.topA : MATCH.topB);
+  }));
+
+  document.getElementById("yellows").addEventListener("input", (e) => { s.yellows = e.target.value; updateSubmitState(); });
+  document.getElementById("firstScorer").value = s.first || MATCH.teamA;
+  s.first = s.first || MATCH.teamA;
+  document.getElementById("firstScorer").addEventListener("change", (e) => { s.first = e.target.value; updateSubmitState(); });
+
+  document.getElementById("submitBtn").addEventListener("click", submitEntry);
+  updateSubmitState();
+}
+
+function renderScorerSelectors(team, playerList){
+  const count = s[team];
+  const values = team === "A" ? s.scorersA : s.scorersB;
+  const otros = team === "A" ? s.scorersAOtro : s.scorersBOtro;
+  const container = document.getElementById(`scorers${team}-list`);
+  if(count === 0){ container.innerHTML = `<div class="no-goals">No anota en este marcador</div>`; return; }
+  let html = "";
+  for(let i = 0; i < count; i++){
+    const id = `scorer${team}-${i}`;
+    html += `<div class="scorer-item"><span class="goal-tag">Gol N.º ${i+1}</span><select id="${id}">${optionsFor(playerList)}</select><input type="text" id="${id}-otro" class="otro-input" placeholder="Escribe el nombre" style="display:none;margin-top:6px;"></div>`;
+  }
+  container.innerHTML = html;
+  for(let i = 0; i < count; i++){
+    const id = `scorer${team}-${i}`;
+    const sel = document.getElementById(id);
+    const otroInput = document.getElementById(id + "-otro");
+    if(values[i]){ sel.value = values[i]; if(values[i] === "Otro"){ otroInput.style.display="block"; otroInput.value = otros[i] || ""; } }
+    sel.addEventListener("change", () => { values[i] = sel.value; otroInput.style.display = sel.value === "Otro" ? "block" : "none"; if(sel.value === "Otro") otroInput.focus(); });
+    otroInput.addEventListener("input", () => { otros[i] = otroInput.value; });
+  }
+}
+
+function buildEntry(){
+  const scorersA = []; for(let i=0;i<s.A;i++){ const v=s.scorersA[i]; scorersA.push(v==="Otro" ? (s.scorersAOtro[i]||"Otro (sin especificar)") : (v||"Sin elegir")); }
+  const scorersB = []; for(let i=0;i<s.B;i++){ const v=s.scorersB[i]; scorersB.push(v==="Otro" ? (s.scorersBOtro[i]||"Otro (sin especificar)") : (v||"Sin elegir")); }
+  return {
+    name: playerName.trim(), scoreA: s.A, scoreB: s.B, scorersA, scorersB,
+    yellows: s.yellows || "-", firstScorer: s.first,
+    ts: Date.now(),
+    submittedAt: new Date().toLocaleString("es-HN", { dateStyle: "short", timeStyle: "short" })
+  };
+}
+
+async function submitEntry(){
+  const msg = document.getElementById("formMsg");
+  const btn = document.getElementById("submitBtn");
+  const name = playerName.trim();
+  const nameWords = name.split(/\s+/).filter(Boolean);
+  if(nameWords.length < 2){ msg.textContent = "Escribe tu nombre completo (nombre y apellido)."; msg.className="msg err"; return; }
+  if(!isComplete()){ msg.textContent = "Completa todas las preguntas."; msg.className="msg err"; return; }
+
+  btn.disabled = true;
+  msg.textContent = "Verificando…"; msg.className = "msg";
+  try{
+    const idx = await storage.list(`quiniela:${MATCH.key}:`, true);
+    const keys = (idx && idx.keys) ? idx.keys : [];
+    const slug = slugName(name);
+    for(const k of keys){
+      const r = await storage.get(k, true);
+      if(r && r.value){
+        const e = JSON.parse(r.value);
+        if(slugName(e.name) === slug){
+          msg.textContent = "Ya existe una boleta enviada con ese nombre completo. Solo se permite una por persona.";
+          msg.className = "msg err";
+          alreadySubmitted = true;
+          updateSubmitState();
+          return;
+        }
+      }
+    }
+    const entry = buildEntry();
+    const key = `quiniela:${MATCH.key}:${entry.ts}_${slug.replace(/[^a-z0-9]/g,"")}`;
+    const res = await storage.set(key, JSON.stringify(entry), true);
+    if(res){
+      msg.textContent = "¡Boleta guardada!";
+      msg.className = "msg ok";
+      alreadySubmitted = true;
+      btn.textContent = "Boleta enviada ✔";
+      await loadParticipants();
+      await renderLeaderboard();
+    } else {
+      msg.textContent = "No se pudo guardar. Intenta de nuevo.";
+      msg.className = "msg err";
+      btn.disabled = false;
+    }
+  }catch(e){
+    msg.textContent = "Error al guardar la boleta.";
+    msg.className = "msg err";
+    btn.disabled = false;
+  }
+}
+
+async function loadParticipants(){
+  const list = document.getElementById("participantsList");
+  try{
+    const idx = await storage.list(`quiniela:${MATCH.key}:`, true);
+    const keys = (idx && idx.keys) ? idx.keys : [];
+    if(keys.length === 0){ list.innerHTML = `<div class="empty">Aún nadie ha enviado su boleta.</div>`; return; }
+    const entries = [];
+    for(const k of keys){ try{ const r = await storage.get(k, true); if(r && r.value) entries.push(JSON.parse(r.value)); }catch(e){} }
+    entries.sort((a,b) => (b.ts||0) - (a.ts||0));
+
+    list.innerHTML = entries.map(e => `
+      <div class="p-card">
+        <div class="p-top"><span class="p-name">${esc(e.name)}</span><span class="p-score">${esc(e.scoreA)} - ${esc(e.scoreB)}</span></div>
+        <div class="p-time">${esc(e.submittedAt)}</div>
+        <div class="p-detail">
+          <div><b>Goles ${esc(MATCH.teamA)}:</b> ${e.scorersA.length ? esc(e.scorersA.join(", ")) : "No anota"}</div>
+          <div><b>Goles ${esc(MATCH.teamB)}:</b> ${e.scorersB.length ? esc(e.scorersB.join(", ")) : "No anota"}</div>
+          <div><b>Primer gol:</b> ${esc(e.firstScorer)} · <b>Amarillas:</b> ${esc(e.yellows)}</div>
+        </div>
+      </div>
+    `).join("");
+    list.querySelectorAll(".p-card").forEach(card => card.addEventListener("click", () => card.classList.toggle("open")));
+
+    // marcar como ya enviado si el nombre escrito coincide
+    if(playerName.trim()){
+      const slug = slugName(playerName);
+      alreadySubmitted = entries.some(e => slugName(e.name) === slug);
+      updateSubmitState();
+    }
+  }catch(e){
+    list.innerHTML = `<div class="empty">No se pudieron cargar las boletas.</div>`;
+  }
+}
+
+/* ---------- Resultado real ---------- */
+let realResult = null;
+const REAL_RESULT_PASSWORD = "Laperlatrivia";
+let realFormUnlocked = false;
+
+function renderRealResultForm(){
+  if(realFormUnlocked){ renderRealResultFields(); return; }
+  const root = document.getElementById("realResultForm");
+  root.innerHTML = `
+    <div class="real-form">
+      <label class="field-label">Contraseña para ingresar el resultado real</label>
+      <input type="password" id="real-password" placeholder="Contraseña">
+      <button class="real-save-btn" id="real-unlock">Desbloquear</button>
+      <div class="real-msg" id="real-lock-msg"></div>
+    </div>
+  `;
+  document.getElementById("real-password").addEventListener("keydown", (e) => { if(e.key === "Enter") document.getElementById("real-unlock").click(); });
+  document.getElementById("real-unlock").addEventListener("click", () => {
+    const val = document.getElementById("real-password").value;
+    const lockMsg = document.getElementById("real-lock-msg");
+    if(val === REAL_RESULT_PASSWORD){
+      realFormUnlocked = true;
+      renderRealResultFields();
+    } else {
+      lockMsg.textContent = "Contraseña incorrecta.";
+      lockMsg.style.color = "var(--red)";
+    }
+  });
+}
+
+function renderRealResultFields(){
+  const root = document.getElementById("realResultForm");
+  root.innerHTML = `
+    <div class="real-form">
+      <div class="score-row">
+        <span class="team-tag">${esc(MATCH.teamA)}</span>
+        <input type="number" min="0" max="20" id="real-A" style="width:60px;text-align:center;" value="0">
+        <span class="score-dash">–</span>
+        <input type="number" min="0" max="20" id="real-B" style="width:60px;text-align:center;" value="0">
+        <span class="team-tag">${esc(MATCH.teamB)}</span>
+      </div>
+      <label class="field-label">Goleadores ${esc(MATCH.teamA)} (separados por coma)</label>
+      <input type="text" id="real-scorersA" placeholder="Ej. Jugador uno, jugador dos">
+      <label class="field-label">Goleadores ${esc(MATCH.teamB)} (separados por coma)</label>
+      <input type="text" id="real-scorersB" placeholder="Ej. Jugador">
+      <label class="field-label">¿Qué país marcó el primer gol?</label>
+      <select id="real-first">
+        <option value="${esc(MATCH.teamA)}">${MATCH.flagA} ${esc(MATCH.teamA)}</option>
+        <option value="${esc(MATCH.teamB)}">${esc(MATCH.teamB)} ${MATCH.flagB}</option>
+        <option value="Ninguno / 0-0">Ninguno / 0-0</option>
+      </select>
+      <label class="field-label">Amarillas totales</label>
+      <input type="number" min="0" id="real-yellows">
+      <button class="real-save-btn" id="real-save">Guardar resultado real</button>
+      <div class="real-msg" id="real-msg"></div>
+    </div>
+  `;
+  if(realResult){
+    document.getElementById("real-A").value = realResult.scoreA;
+    document.getElementById("real-B").value = realResult.scoreB;
+    document.getElementById("real-scorersA").value = realResult.scorersA.join(", ");
+    document.getElementById("real-scorersB").value = realResult.scorersB.join(", ");
+    document.getElementById("real-yellows").value = realResult.yellows;
+    document.getElementById("real-first").value = realResult.firstScorer;
+  }
+  document.getElementById("real-save").addEventListener("click", saveRealResult);
+}
+
+async function loadRealResult(){
+  try{
+    const r = await storage.get(`resultado:${MATCH.key}`, true);
+    if(r && r.value){
+      realResult = JSON.parse(r.value);
+      if(realFormUnlocked) renderRealResultFields();
+    }
+  }catch(e){}
+  renderLeaderboard();
+}
+
+async function saveRealResult(){
+  const msg = document.getElementById("real-msg");
+  const data = {
+    scoreA: document.getElementById("real-A").value || "0",
+    scoreB: document.getElementById("real-B").value || "0",
+    scorersA: document.getElementById("real-scorersA").value.split(",").map(x=>x.trim()).filter(Boolean),
+    scorersB: document.getElementById("real-scorersB").value.split(",").map(x=>x.trim()).filter(Boolean),
+    yellows: document.getElementById("real-yellows").value || "-",
+    firstScorer: document.getElementById("real-first").value
+  };
+  try{
+    const res = await storage.set(`resultado:${MATCH.key}`, JSON.stringify(data), true);
+    if(res){ realResult = data; msg.textContent = "Resultado guardado."; msg.style.color="var(--green)"; renderLeaderboard(); }
+    else { msg.textContent = "No se pudo guardar."; msg.style.color="var(--red)"; }
+  }catch(e){ msg.textContent = "Error al guardar."; msg.style.color="var(--red)"; }
+}
+
+/* ---------- Aciertos y ganador ---------- */
+function setsEqual(a, b){
+  if(a.length !== b.length) return false;
+  const pool = [...b.map(x=>x.toLowerCase())];
+  for(const item of a){
+    const idx = pool.indexOf(item.toLowerCase());
+    if(idx === -1) return false;
+    pool.splice(idx,1);
+  }
+  return true;
+}
+
+const TOTAL_QUESTIONS = 4;
+function countCorrect(pred, actual){
+  let c = 0;
+  if(String(pred.scoreA) === String(actual.scoreA) && String(pred.scoreB) === String(actual.scoreB)) c++;
+  if(setsEqual(pred.scorersA || [], actual.scorersA || []) && setsEqual(pred.scorersB || [], actual.scorersB || [])) c++;
+  if(pred.firstScorer === actual.firstScorer) c++;
+  if(String(pred.yellows) === String(actual.yellows)) c++;
+  return c;
+}
+
+async function renderLeaderboard(){
+  const box = document.getElementById("leaderboard");
+  const winnerZone = document.getElementById("winnerZone");
+  if(!realResult){
+    box.innerHTML = `<div class="empty">Ingresa el resultado real para ver la tabla.</div>`;
+    winnerZone.innerHTML = "";
+    return;
+  }
+  try{
+    const idx = await storage.list(`quiniela:${MATCH.key}:`, true);
+    const keys = (idx && idx.keys) ? idx.keys : [];
+    const entries = [];
+    for(const k of keys){ const r = await storage.get(k, true); if(r && r.value) entries.push(JSON.parse(r.value)); }
+    if(entries.length === 0){ box.innerHTML = `<div class="empty">Todavía nadie ha enviado boletas.</div>`; winnerZone.innerHTML=""; return; }
+
+    const scored = entries.map(e => ({ name: e.name, ts: e.ts || 0, correct: countCorrect(e, realResult) }));
+    scored.sort((a,b) => b.correct - a.correct || a.ts - b.ts);
+
+    box.innerHTML = scored.map((p, i) => `
+      <div class="lb-row ${i===0?'first':(i===1?'second':'')}">
+        <span class="lb-rank">${i===0?'🥇':(i===1?'🥈':(i===2?'🥉':(i+1)))}</span>
+        <span class="lb-name">${esc(p.name)}</span>
+        <span class="lb-points">${p.correct}/${TOTAL_QUESTIONS} aciertos</span>
+      </div>
+    `).join("");
+
+    const topCount = scored[0].correct;
+    const winners = scored.filter(p => p.correct === topCount);
+    const champion = winners[0];
+    const perfect = topCount === TOTAL_QUESTIONS;
+    winnerZone.innerHTML = `
+      <div class="winner-banner">
+        <div class="wb-title">🏆 Ganador de ${esc(MATCH.teamA)} vs ${esc(MATCH.teamB)}</div>
+        <div class="wb-name">${esc(champion.name)}</div>
+        <div class="wb-sub">${perfect ? `¡Acertó las ${TOTAL_QUESTIONS} apuestas!` : `Acertó la mayoría: ${topCount} de ${TOTAL_QUESTIONS} (nadie acertó todas)`}${winners.length > 1 ? " · Hubo empate, ganó por haber enviado su boleta primero" : ""}</div>
+      </div>
+    `;
+  }catch(e){
+    box.innerHTML = `<div class="empty">No se pudo calcular la tabla.</div>`;
+  }
+}
+
+renderTicket();
+loadParticipants();
+renderRealResultForm();
+loadRealResult();
+</script>
+</body>
+</html>
